@@ -50,7 +50,8 @@ function merge(base,local,remote){
  const add=(a,b)=>[...new Set([...a,...b])];
  const diffSet=(b,l,r)=>{const bs=new Set(b),ls=new Set(l),res=new Set(r);for(const x of l)if(!bs.has(x))res.add(x);for(const x of b)if(!ls.has(x))res.delete(x);return [...res].sort((a,b)=>String(a).localeCompare(String(b)))};
  const cards={...remote.cards};for(const key of Object.keys(local.cards))if(local.cards[key]!==base.cards[key])cards[key]=local.cards[key];
- return clean({done:add(remote.done,local.done),cards,attempts:remote.attempts+Math.max(0,local.attempts-base.attempts),best:Math.max(remote.best,local.best),missed:diffSet(base.missed,local.missed,remote.missed),slow:local.slow!==base.slow?local.slow:remote.slow,sceneDone:add(remote.sceneDone,local.sceneDone),grammarDone:add(remote.grammarDone,local.grammarDone)});
+ const workbook={...remote.workbook};for(const [key,value] of Object.entries(local.workbook||{}))if(!eq(value,base.workbook?.[key]))workbook[key]=value;
+ return clean({done:add(remote.done,local.done),cards,attempts:remote.attempts+Math.max(0,local.attempts-base.attempts),best:Math.max(remote.best,local.best),missed:diffSet(base.missed,local.missed,remote.missed),slow:local.slow!==base.slow?local.slow:remote.slow,sceneDone:add(remote.sceneDone,local.sceneDone),grammarDone:add(remote.grammarDone,local.grammarDone),workbook});
 }
 // The public GitHub Pages shell contains no lesson content or internal Drive links.
 async function loadPrivateCourse(){
